@@ -9,7 +9,7 @@ Reviewed before public launch, December 2026. This covers how ClipoMac protects 
 | Encryption | AES-256-GCM (Apple CryptoKit). Every file gets a fresh random nonce. GCM also detects any change to a file, so tampered data is rejected instead of being read. |
 | Key | Random 256-bit key, created on first launch and stored only in the macOS Keychain (`ThisDeviceOnly`). It is never written to the vault folder, so copying the folder to another Mac, a USB drive or a cloud folder exposes nothing. |
 | Files | Vault folder is `700`, files are `600` (only your user account can open them). Writes are atomic, so a crash can't leave a half-written file. |
-| Network | ClipoMac makes no network connections at all: no analytics, no updates check, no cloud. Nothing leaves the Mac. |
+| Network | One request only: ClipoMac asks `api.github.com` every six hours for its newest release, without anything about you or your clips (GitHub sees your IP address). Settings can turn it off. It never downloads or installs anything by itself; the button opens the browser, and only for files under `github.com/App4Arc/ClipoMac/releases`. No analytics, no cloud. Your clips never leave the Mac. |
 | Passwords | Skips clipboard items marked secret (the nspasteboard.org markers used by 1Password, Bitwarden, KeePassXC and others), and anything copied while a password manager, Keychain Access or the Passwords app is in front. |
 | Screen capture | The history panel is hidden from screenshots, screen recordings and screen sharing by default (Settings → Privacy). |
 | Code integrity | Built with the hardened runtime, which stops other programs injecting code into ClipoMac or reading its memory with a debugger. |
@@ -44,4 +44,4 @@ Reviewed before public launch, December 2026. This covers how ClipoMac protects 
   This signs with a secure timestamp, notarizes with Apple, staples the ticket and checks the result with Gatekeeper.
 - [ ] Test the notarized .dmg on a second Mac (or a new user account): install, copy text and an image, restart, confirm history is still there and no warnings appear.
 - [ ] Bump `CFBundleShortVersionString` and `CFBundleVersion` in `Resources/Info.plist` for each release.
-- [ ] Publish a short privacy statement: "ClipoMac stores your clipboard history only on your Mac, encrypted, and never sends anything over the internet."
+- [ ] Publish a short privacy statement: "ClipoMac stores your clipboard history only on your Mac, encrypted, and never sends it over the internet."

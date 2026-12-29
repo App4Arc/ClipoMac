@@ -1,88 +1,81 @@
+<div align="center">
+
+<img src=".github/readme/icon.png" width="104" alt="">
+
 # ClipoMac
 
-A small, native macOS menu bar app that keeps your clipboard history encrypted on disk.
+**Clipboard history for your Mac, encrypted on disk.**
 
-## Features
+<a href="https://clipomac.app4arc.com/download"><img src=".github/readme/download.svg" height="40" alt="Download ClipoMac"></a>
+<a href="https://clipomac.app4arc.com"><img src=".github/readme/try.svg" height="40" alt="Try ClipoMac in your browser"></a>
 
-- **Menu bar app**: no Dock icon. Click the clipboard icon, or press **⇧⌘V** in any app.
-- **Encrypted storage**: every clip is sealed with **AES-256-GCM** (Apple CryptoKit). The key is created on first launch and kept in your **macOS Keychain**, never in the folder.
-  - Folder: `~/Library/Application Support/ClipoMac/` (permissions `700`, files `600`)
-  - `history.vault` holds the encrypted index of text clips, and each image is a separate encrypted `.blob` file
-- **Text, images and files** (files copied in Finder are stored as their paths)
-- **Search**, with the app each clip came from and when you copied it
-- **Pin** clips so they're never auto-deleted
-- **Duplicates**: copying the same thing again moves it to the top instead of adding a second entry
-- **Keyboard control**: ↑/↓ to move, ↩ to copy, ⌘1–⌘9 to pick quickly, ⌘P to pin, ⌘⌫ to delete, Esc to close
-- **Auto-paste** (optional): picking a clip also pastes it into the app you were in. This needs Accessibility permission.
-- **Privacy**: it skips items that password managers mark as concealed (1Password, Bitwarden, KeePassXC and others), and has a one-click pause button
-- **Limits**: keep up to 50 to 1000 clips, and auto-delete after 1, 7, 30 or 90 days
-- **Launch at login**, Clear history, and Show vault folder in Finder
+<a href="https://clipomac.app4arc.com"><img src=".github/readme/demo.webp" width="680" alt="Copied things fly into ClipoMac's list, and a click pastes one again"></a>
 
-## Build the installer (.dmg)
+</div>
 
-You need macOS 13 Ventura or later and Apple's command line tools:
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src=".github/readme/lock.webp" width="100%" alt="A lock with encrypted text beside it"><br><b>Locked until you open it</b><br>Every clip is encrypted. The key stays in your macOS Keychain.</td>
+    <td width="50%" valign="top"><img src=".github/readme/dots.webp" width="100%" alt="A password turned into dots"><br><b>Passwords stay out</b><br>Anything a password manager marks as secret is skipped.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src=".github/readme/keys.webp" width="100%" alt="The keys Shift, Command and V"><br><b>Three keys away</b><br>Press ⇧⌘V in any app and pick with the arrow keys.</td>
+    <td width="50%" valign="top"><img src=".github/readme/pin.webp" width="100%" alt="A list with one pinned clip"><br><b>Pin what you reuse</b><br>Old clips clear out by themselves. Pinned ones stay.</td>
+  </tr>
+</table>
 
-```bash
-xcode-select --install        # once
-cd ClipoMac
-./make-dmg.sh                 # → build/ClipoMac.dmg
-```
+## Install
 
-## Download & Install
-1. Download **ClipoMac.dmg** from the [Releases](https://github.com/App4Arc/ClipoMac/releases) page.
-2. Double-click **ClipoMac.dmg**, then double-click **Install ClipoMac**.
-3. If macOS shows **"Install ClipoMac" Not Opened**:
-   - Click **Done** on the popup.
-   - Open **System Settings → Privacy & Security** and scroll down to **Security**.
-   - Click **Open Anyway** next to *"Install ClipoMac" was blocked*, then confirm with your Mac password or Touch ID.
+<img src=".github/readme/install.webp" width="100%" alt="1. Double-click Install ClipoMac. 2. In System Settings, Privacy and Security, click Open Anyway. 3. Follow the setup assistant.">
 
-   ![How to open Install ClipoMac via System Settings](Design/gatekeeper-open-anyway.png)
+You need macOS 13 Ventura or later. macOS blocks ClipoMac the first time because Apple hasn't checked it. Close that message, then open **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
-The setup assistant will guide you through:
-   - **Introduction**: what ClipoMac does, the version, and the developer (Mahmudul Mashrafe)
-   - **Location & Options**: where to install the app (/Applications or ~/Applications), where to keep the encrypted history, and options (open at login, save images, skip passwords)
-   - **Installation**: copies the app and creates the vault folder
-   - **Summary**: click **Open ClipoMac**. The installer disk ejects itself.
+## Keys
 
-Running the installer again later updates the app. The old version goes to the Trash.
+| Press | To |
+| :---: | --- |
+| <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>V</kbd> | Open ClipoMac from any app |
+| <kbd>↑</kbd> <kbd>↓</kbd> then <kbd>↩</kbd> | Choose a clip and use it |
+| <kbd>⌘</kbd> <kbd>1</kbd> to <kbd>9</kbd> | Use one of the first nine |
+| <kbd>⌘</kbd> <kbd>P</kbd> | Pin or unpin |
+| <kbd>⌘</kbd> <kbd>⌫</kbd> | Delete |
 
-### Using it
-- Click the paperclip in the menu bar, or press **⇧⌘V**. Click the paperclip again (or press Esc) to close.
-- Right-click the paperclip for a quick menu: Pause, Settings, About, Quit.
-- To place the icon next to Wi-Fi, hold **⌘** and drag it.
+## Good to know
 
-### Signing and password prompts
-`build.sh` creates a local signing certificate called "ClipoMac Local Signing" the first time you build (macOS may ask for your login password once to trust it). Every build after that is signed with the same certificate, so when macOS asks to let ClipoMac use the Keychain and you click **Always Allow**, it stays allowed across logins and updates. The same goes for Accessibility. To use the old throwaway signature instead, run `ADHOC=1 ./build.sh`.
+<details><summary><b>New versions</b></summary><br>
 
-### First launch prompts
-- **Keychain**: click **Always Allow** so ClipoMac can use its encryption key.
-- **Accessibility**: only needed if you turn on "Paste after picking".
-- If you downloaded the .dmg rather than building it yourself, macOS may block it at first: go to System Settings → Privacy & Security → **Open Anyway**.
+ClipoMac asks GitHub every six hours whether there is a new version. If there is, macOS shows a message and ClipoMac shows a **Download** button. Open the new file and click through the assistant; your clips and settings stay. You can turn this off in Settings.
 
-## Security notes
-See **SECURITY.md** for the full security review and the launch checklist (Developer ID signing and notarization).
-- The vault folder only contains encrypted files (`history.vault`, `*.blob`) plus a plain `About this folder.txt`. Opening the encrypted files shows unreadable data. That's expected: your clips are visible only inside ClipoMac.
-- Clips are decrypted only in memory, when you open the history.
-- If the Keychain key is denied or missing, ClipoMac **never overwrites** your existing history. It shows Retry and Reset vault buttons instead.
-- **Reset vault** deletes the folder and the key. There is no way to undo it.
-- Anything in your clipboard is still visible to other apps while it's on the clipboard. Encryption protects the saved history at rest.
+</details>
 
-## Project layout
-```
-Package.swift
-Resources/Info.plist          LSUIElement = menu-bar-only app
-Sources/ClipoMac/
-  ClipoMacApp.swift          entry point, preference keys
-  AppDelegate.swift           status item, panel, keyboard, auto-paste
-  ClipStore.swift             clipboard monitoring, limits, encrypted persistence
-  Vault.swift                 Keychain key + AES-GCM
-  ClipItem.swift              data model
-  HotKey.swift                global ⇧⌘V shortcut (Carbon)
-  ClipPanel.swift             translucent drop-down panel
-  ContentView.swift           history list, rows, footer
-  SettingsView.swift          settings page
-  SetupWizard.swift           install assistant UI
-  Installer.swift             copies the app into Applications
-  StorageLocation.swift       vault folder choice
-build.sh
-```
+<details><summary><b>What macOS asks you</b></summary><br>
+
+- **Keychain:** click **Always Allow**, so ClipoMac can use its encryption key.
+- **Accessibility:** only if you turn on "Paste after picking".
+
+After an update macOS can ask again, because ClipoMac isn't signed with a paid Apple account.
+
+</details>
+
+<details><summary><b>Your privacy</b></summary><br>
+
+Your clips never leave your Mac. The only thing ClipoMac asks the internet is which version is the newest, and it says nothing about you. More in [SECURITY.md](SECURITY.md).
+
+</details>
+
+<details><summary><b>For developers</b></summary><br>
+
+How to build ClipoMac, and what each file does, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+</details>
+
+<div align="center">
+<br>
+
+<a href="https://app4arc.com"><img src=".github/readme/app4arc.svg" width="44" alt=""></a>
+
+**Developed by [App4Arc](https://app4arc.com)**
+
+[app4arc.com](https://app4arc.com) · [mail@app4arc.com](mailto:mail@app4arc.com) · [Privacy](https://app4arc.com/privacy)
+
+</div>
