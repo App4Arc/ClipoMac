@@ -253,6 +253,18 @@ final class ClipStore: ObservableObject {
         applyLimits(forceSave: true)
     }
 
+    #if DEBUG
+    /// Made-up clips for pictures of the interface.
+    func pretend(_ clips: [(text: String, kind: ClipKind, app: String, minutesAgo: Double, pinned: Bool)]) {
+        items = clips.map { clip in
+            let date = Date(timeIntervalSinceNow: -60 * clip.minutesAgo)
+            return ClipItem(id: UUID(), kind: clip.kind, text: clip.text, imageFile: nil, imageWidth: nil, imageHeight: nil,
+                            created: date, lastUsed: date, pinned: clip.pinned, sourceApp: clip.app, sourceBundleID: nil, hash: UUID().uuidString)
+        }
+        selection = visible.first?.id
+    }
+    #endif
+
     nonisolated private static func hash(_ data: Data, kind: ClipKind) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() + kind.rawValue
     }

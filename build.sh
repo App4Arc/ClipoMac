@@ -20,6 +20,7 @@ echo "▸ Packaging $APP"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/ClipoMac" "$APP/Contents/MacOS/ClipoMac"
+strip -S "$APP/Contents/MacOS/ClipoMac"   # debug info names folders on this Mac
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns Resources/MenuBarIcon.pdf "$APP/Contents/Resources/"
 
@@ -71,7 +72,7 @@ SIGN_FLAGS=(--force --options runtime)
 
 if [[ -n "${DEVELOPER_ID:-}" ]]; then
     # Public release: your Apple "Developer ID Application" certificate.
-    # Example: DEVELOPER_ID="Developer ID Application: Mahmudul Mashrafe (TEAMID1234)"
+    # Example: DEVELOPER_ID="Developer ID Application: App4Arc (TEAMID1234)"
     echo "▸ Signing for release with $DEVELOPER_ID"
     codesign "${SIGN_FLAGS[@]}" --timestamp --sign "$DEVELOPER_ID" "$APP"
 elif [[ "${ADHOC:-0}" != "1" ]] && ensure_identity \

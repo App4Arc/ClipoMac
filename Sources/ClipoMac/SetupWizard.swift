@@ -464,26 +464,10 @@ private struct FeatureCard: View {
 
 private struct DeveloperCard: View {
     var body: some View {
-        HStack(spacing: 12) {
-            Text("MM")
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(LinearGradient(colors: [.indigo, .blue],
-                                                         startPoint: .topLeading, endPoint: .bottomTrailing)))
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Developed by").font(.system(size: 10)).foregroundStyle(.secondary)
-                Text(AppInfo.developer).font(.system(size: 13, weight: .semibold))
-            }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 1) {
-                Text("Version \(AppInfo.version)").font(.system(size: 11, weight: .medium))
-                Text("macOS 13 or later").font(.system(size: 10)).foregroundStyle(.secondary)
-            }
-        }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.035)))
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.primary.opacity(0.07)))
+        MakerCard(needs: "macOS 13 or later")
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.035)))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.primary.opacity(0.07)))
     }
 }
 

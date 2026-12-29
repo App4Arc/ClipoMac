@@ -82,6 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         installKeyMonitor()
         updateIcon()
+        Updates.shared.start()
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification,
                                                object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -235,6 +236,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         closePanel()
         let paused = UserDefaults.standard.bool(forKey: Prefs.paused)
         let menu = NSMenu()
+        if Updates.shared.found != nil {
+            menu.addItem(withTitle: "Download New Version…", action: #selector(menuUpdate), keyEquivalent: "").target = self
+            menu.addItem(.separator())
+        }
         menu.addItem(withTitle: "Open ClipoMac", action: #selector(menuOpen), keyEquivalent: "").target = self
         menu.addItem(withTitle: paused ? "Resume Recording" : "Pause Recording",
                      action: #selector(menuTogglePause), keyEquivalent: "").target = self
@@ -248,6 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.menu = nil
     }
 
+    @objc private func menuUpdate() { Updates.shared.download() }
     @objc private func menuOpen() { openPanel() }
     @objc private func menuTogglePause() {
         let d = UserDefaults.standard
@@ -261,7 +267,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: AppInfo.name,
-            .credits: NSAttributedString(string: "Developed by \(AppInfo.developer)\n\(AppInfo.tagline)")
+            .credits: AppInfo.about
         ])
     }
     @objc private func menuQuit() { NSApp.terminate(nil) }

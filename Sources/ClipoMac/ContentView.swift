@@ -57,6 +57,7 @@ struct ContentView: View {
     let onClose: () -> Void
 
     @AppStorage(Prefs.paused) private var paused = false
+    @ObservedObject private var updates = Updates.shared
     @FocusState private var searchFocused: Bool
     @Namespace private var chips
 
@@ -74,6 +75,7 @@ struct ContentView: View {
                 VStack(spacing: 0) {
                     header
                     if store.clipboardBlocked { blockedBanner }
+                    if updates.found != nil { updateBanner }
                     filterBar
                     HairlineDivider()
                     historyList
@@ -137,6 +139,20 @@ struct ContentView: View {
         }
         .padding(8)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.orange.opacity(0.12)))
+        .padding(.horizontal, 10)
+        .padding(.bottom, 8)
+    }
+
+    private var updateBanner: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "arrow.down.circle.fill").foregroundStyle(Color.accentColor)
+            Text("A new version of ClipoMac is ready.").font(.system(size: 11))
+            Spacer(minLength: 4)
+            Button("Download") { updates.download() }
+                .controlSize(.small)
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.12)))
         .padding(.horizontal, 10)
         .padding(.bottom, 8)
     }

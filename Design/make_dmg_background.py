@@ -42,7 +42,7 @@ for scale, name in [(1, "dmg-background.png"), (2, "dmg-background@2x.png")]:
     ctx.set_source_rgba(0, 0, 0, 0.08)
     ctx.rectangle(40, 338, W - 80, 1)
     ctx.fill()
-    text(ctx, "ClipoMac  ·  Developed by Mahmudul Mashrafe", 11, 364, (0.5, 0.5, 0.52))
+    text(ctx, "ClipoMac  ·  Developed by App4Arc", 11, 364, (0.5, 0.5, 0.52))
 
     surf.write_to_png(os.path.join(out, name))
 print("ok")

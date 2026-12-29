@@ -8,6 +8,12 @@ enum ClipoMacMain {
     @MainActor
     static func main() {
         let app = NSApplication.shared
+        #if DEBUG
+        if Pictures.folder != nil {
+            Task { await Pictures.take() }
+            return app.run()
+        }
+        #endif
         let delegate = AppDelegate()
         app.delegate = delegate
         app.setActivationPolicy(.accessory)   // menu bar only, never in the Dock
@@ -43,10 +49,28 @@ enum ClipoMacMain {
 
 enum AppInfo {
     static let name = "ClipoMac"
-    static let developer = "Mahmudul Mashrafe"
+    static let developer = "App4Arc"
+    static let site = URL(string: "https://app4arc.com")!
+    static let email = "mail@app4arc.com"
     static let tagline = "Encrypted clipboard history for your Mac"
     static var version: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+    }
+    /// Tells copies of the same version apart. It only ever goes up.
+    static var build: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0" }
+
+    /// For the About window, with links that work.
+    static var about: NSAttributedString {
+        let middle = NSMutableParagraphStyle()
+        middle.alignment = .center
+        middle.lineSpacing = 3
+        let base: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.labelColor, .paragraphStyle: middle]
+        let text = NSMutableAttributedString(string: "\(tagline)\nDeveloped by \(developer)\n", attributes: base)
+        for (words, link) in [(site.host ?? "", site), (email, URL(string: "mailto:\(email)")!)] {
+            if words == email { text.append(NSAttributedString(string: "  ·  ", attributes: base)) }
+            text.append(NSAttributedString(string: words, attributes: base.merging([.link: link]) { $1 }))
+        }
+        return text
     }
 }
 
@@ -59,6 +83,8 @@ enum Prefs {
     static let vaultPath = "vaultPath"
     static let transparency = "transparency"
     static let hideFromCapture = "hideFromCapture"
+    static let checksForUpdates = "checksForUpdates"
+    static let toldAboutUpdate = "toldAboutUpdate"   // the release macOS has shown its message for
 
     // How many unpinned clips of each type to keep; older ones are deleted.
     static let maxText = "maxText"
@@ -88,6 +114,7 @@ enum Prefs {
             retentionDays: 0,
             transparency: 0.0,
             hideFromCapture: true,
+            checksForUpdates: true,
             maxText: 200,
             maxImages: 50,
             maxFiles: 100,

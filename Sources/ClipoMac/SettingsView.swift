@@ -21,6 +21,9 @@ struct SettingsView: View {
     @State private var axTrusted = AXIsProcessTrusted()
     @State private var confirmClear = false
 
+    @AppStorage(Prefs.checksForUpdates) private var checksForUpdates = true
+    @ObservedObject private var updates = Updates.shared
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
@@ -192,18 +195,29 @@ struct SettingsView: View {
                         .padding(.vertical, 6)
                     }
 
-                    VStack(spacing: 4) {
-                        Text("\(AppInfo.name) \(AppInfo.version)")
-                            .font(.system(size: 11, weight: .medium))
-                        Text("Developed by \(AppInfo.developer)")
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                        Button("Quit ClipoMac") { NSApp.terminate(nil) }
-                            .controlSize(.small)
-                            .padding(.top, 6)
+                    section("About") {
+                        toggleRow("Look for new versions", "Asks GitHub. Nothing about you is sent.", $checksForUpdates)
+                        rowDivider
+                        HStack {
+                            Text(updateText).font(.system(size: 12))
+                            Spacer()
+                            if updates.found != nil {
+                                Button("Download") { updates.download() }.controlSize(.small)
+                            } else {
+                                Button("Check now") { updates.check() }
+                                    .controlSize(.small)
+                                    .disabled(updates.status == .checking)
+                            }
+                        }
+                        .padding(.vertical, 6)
+                        rowDivider
+                        MakerCard().padding(.vertical, 9)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+
+                    Button("Quit ClipoMac") { NSApp.terminate(nil) }
+                        .controlSize(.small)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
                 }
                 .padding(12)
             }
@@ -215,6 +229,16 @@ struct SettingsView: View {
         .onAppear {
             axTrusted = AXIsProcessTrusted()
             launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
+    }
+
+    private var updateText: String {
+        if updates.found != nil { return "A new version is ready" }
+        switch updates.status {
+        case .checking: return "Looking…"
+        case .failed: return "GitHub could not be reached"
+        case .upToDate: return "You have the newest version"
+        case .idle: return "Version \(AppInfo.version)"
         }
     }
 
