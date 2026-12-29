@@ -29,7 +29,7 @@ cd ClipoMac
 ```
 
 ## Download & Install
-1. Download **ClipoMac.dmg** from the [Releases](https://github.com/mahmudulmashrafe/ClipoMac/releases) page.
+1. Download **ClipoMac.dmg** from the [Releases](https://github.com/App4Arc/ClipoMac/releases) page.
 2. Double-click **ClipoMac.dmg**, then double-click **Install ClipoMac**.
 3. If macOS shows **"Install ClipoMac" Not Opened**:
    - Click **Done** on the popup.
