@@ -1,5 +1,5 @@
 import AppKit
-import UserNotifications
+@preconcurrency import UserNotifications
 
 /// Asks GitHub which ClipoMac is the newest, and tells the user about a newer one.
 /// Nothing about the user or this Mac is sent. Downloading and installing is up

@@ -3,7 +3,7 @@
 # Opening the .dmg shows one "Install ClipoMac" icon; double-clicking it starts
 # the setup assistant (welcome → location & options → install → summary).
 #   ./make-dmg.sh               -> build for this Mac's chip
-#   UNIVERSAL=1 ./make-dmg.sh   -> Apple Silicon + Intel (needs full Xcode)
+#   UNIVERSAL=1 ./make-dmg.sh   -> Apple Silicon + Intel
 set -euo pipefail
 cd "$(dirname "$0")"
 

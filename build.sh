@@ -5,15 +5,24 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-ARCH_FLAGS=()
-if [[ "${UNIVERSAL:-0}" == "1" ]]; then
-    ARCH_FLAGS=(--arch arm64 --arch x86_64)   # universal binary, needs full Xcode
+# From macOS 27 on, SwiftUI's @State needs full Xcode. With only the Command Line
+# Tools, the newest older SDK that came with them still works.
+if [[ -z "${SDKROOT:-}" && "$(xcode-select -p)" == *CommandLineTools* ]]; then
+    OLDER="$(ls -d /Library/Developer/CommandLineTools/SDKs/MacOSX{15,26}.*.sdk 2>/dev/null | sort -V | tail -1 || true)"
+    [[ -n "$OLDER" ]] && export SDKROOT="$OLDER"
 fi
 
-echo "▸ Compiling (release)…"
-swift build -c release "${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"}"
-
-BIN_DIR="$(swift build -c release "${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"}" --show-bin-path)"
+BIN_DIR="build/bin"
+rm -rf "$BIN_DIR" && mkdir -p "$BIN_DIR"
+ARCHS=("$(uname -m)")
+[[ "${UNIVERSAL:-0}" == "1" ]] && ARCHS=(arm64 x86_64)   # Apple silicon and Intel
+PARTS=()
+for arch in "${ARCHS[@]}"; do
+    echo "▸ Compiling for ${arch}…"
+    swift build -c release --triple "$arch-apple-macosx13.0" --scratch-path ".build/$arch"
+    PARTS+=("$(swift build -c release --triple "$arch-apple-macosx13.0" --scratch-path ".build/$arch" --show-bin-path)/ClipoMac")
+done
+lipo -create "${PARTS[@]}" -output "$BIN_DIR/ClipoMac"
 APP="build/ClipoMac.app"
 
 echo "▸ Packaging $APP"
